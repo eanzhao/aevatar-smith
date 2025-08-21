@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>$(DefaultTargetFramework)</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Orleans.Server" />
+        <PackageReference Include="OrleansDashboard" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Console" />
+        <PackageReference Include="Newtonsoft.Json" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Aevatar.Core" />
+        <PackageReference Include="Aevatar.Core.Abstractions" />
+        <PackageReference Include="Aevatar.Plugins" />
+        <PackageReference Include="Aevatar" />
+        <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.AIGAgent.Core/Aevatar.GAgents.AIGAgent.Core.csproj" />
+        <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.Executor/Aevatar.GAgents.Executor.csproj" />
+        <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.Twitter/Aevatar.GAgents.Twitter.csproj" />
+        <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.Basic/Aevatar.GAgents.Basic.csproj" />
+        <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.MCP/Aevatar.GAgents.MCP.csproj" />
+        <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.Python/Aevatar.GAgents.Python.csproj" />
+        <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.InputGAgent/Aevatar.GAgents.InputGAgent.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Aevatar.Smith.Core\Aevatar.Smith.Core.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Update="appsettings.json">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+</Project>

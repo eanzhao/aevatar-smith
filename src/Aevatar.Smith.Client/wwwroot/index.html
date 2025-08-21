@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aevatar Smith - GAgent Debugging Tool</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Prism.js for code highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f9fafb;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 20px;
+            min-height: calc(100vh - 40px);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            min-height: calc(100vh - 40px);
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            margin: 5px 0;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .status-badge {
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .chat-container {
+            height: 500px;
+            border: 2px solid #e5e7eb;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f8fafc;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.assistant {
+            text-align: left;
+        }
+
+        .message-content {
+            display: inline-block;
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+
+        .message.assistant .message-content {
+            background: white;
+            border: 2px solid #e5e7eb;
+        }
+
+        .chat-input {
+            padding: 20px;
+            border-top: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 0 0 15px 15px;
+        }
+
+        .debug-panel {
+            background: #1f2937;
+            color: #f3f4f6;
+            border-radius: 15px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .execution-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .gagent-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .gagent-card:hover {
+            border-color: var(--primary-color);
+        }
+
+        .gagent-card.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row main-container">
+            <!-- Sidebar -->
+            <div class="col-md-3 sidebar p-0">
+                <div class="p-4">
+                    <h3 class="text-center mb-4">
+                        <i class="fas fa-tools"></i>
+                        Aevatar Smith
+                    </h3>
+                    <nav class="nav nav-pills flex-column">
+                        <a class="nav-link active" href="#home" id="nav-home">
+                            <i class="fas fa-home me-2"></i>
+                            Home
+                        </a>
+                        <a class="nav-link" href="#discovery" id="nav-discovery">
+                            <i class="fas fa-search me-2"></i>
+                            GAgent Discovery
+                        </a>
+                        <a class="nav-link" href="#debug" id="nav-debug">
+                            <i class="fas fa-bug me-2"></i>
+                            Debug Tool GAgents
+                        </a>
+                        <a class="nav-link" href="#chat" id="nav-chat">
+                            <i class="fas fa-comments me-2"></i>
+                            Chat AI GAgents
+                        </a>
+                        <a class="nav-link" href="#sessions" id="nav-sessions">
+                            <i class="fas fa-list me-2"></i>
+                            Active Sessions
+                        </a>
+                        <a class="nav-link" href="#stats" id="nav-stats">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Statistics
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9">
+                <!-- Home Section -->
+                <div id="section-home" class="section active">
+                    <div class="hero-section">
+                        <h1 class="hero-title">Aevatar Smith</h1>
+                        <p class="lead mb-4">Debug and refine your GAgents with precision</p>
+                        <div class="row justify-content-center">
+                            <div class="col-md-4 mb-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <i class="fas fa-tools fa-3x text-primary mb-3"></i>
+                                        <h5>Tool GAgents</h5>
+                                        <p class="text-muted">Debug event-driven GAgents with execution monitoring</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                                        <h5>AI GAgents</h5>
+                                        <p class="text-muted">Interactive chat interface for AI-powered GAgents</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+                                        <h5>Real-time</h5>
+                                        <p class="text-muted">Live monitoring and streaming responses</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Discovery Section -->
+                <div id="section-discovery" class="section" style="display: none;">
+                    <div class="p-4">
+                        <h2><i class="fas fa-search"></i> GAgent Discovery</h2>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <button class="btn btn-primary me-2" onclick="refreshDiscovery()">
+                                    <i class="fas fa-refresh"></i> Refresh
+                                </button>
+                                <button class="btn btn-outline-primary" onclick="showStats()">
+                                    <i class="fas fa-info-circle"></i> Stats
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h4>Tool GAgents <span class="badge bg-primary" id="tool-count">0</span></h4>
+                                <div id="tool-gagents" class="mb-4">
+                                    <div class="text-center p-4">
+                                        <div class="loading-spinner"></div>
+                                        <p class="mt-2">Loading Tool GAgents...</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h4>AI GAgents <span class="badge bg-secondary" id="ai-count">0</span></h4>
+                                <div id="ai-gagents" class="mb-4">
+                                    <div class="text-center p-4">
+                                        <div class="loading-spinner"></div>
+                                        <p class="mt-2">Loading AI GAgents...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Debug Section -->
+                <div id="section-debug" class="section" style="display: none;">
+                    <div class="p-4">
+                        <h2><i class="fas fa-bug"></i> Debug Tool GAgents</h2>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>Debug Session</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="debug-session-controls">
+                                            <select class="form-select mb-3" id="debug-gagent-select">
+                                                <option value="">Select a Tool GAgent...</option>
+                                            </select>
+                                            <button class="btn btn-primary" onclick="startDebugSession()">
+                                                <i class="fas fa-play"></i> Start Debug Session
+                                            </button>
+                                        </div>
+                                        <div id="debug-session-active" style="display: none;">
+                                            <div class="alert alert-info">
+                                                Debug session active for: <strong id="debug-active-gagent"></strong>
+                                            </div>
+                                            <button class="btn btn-danger" onclick="stopDebugSession()">
+                                                <i class="fas fa-stop"></i> Stop Session
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>Event Execution</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label for="event-type-select" class="form-label">Event Type</label>
+                                            <select class="form-select" id="event-type-select" onchange="onEventTypeChanged()">
+                                                <option value="">Select an event type...</option>
+                                            </select>
+                                            <div class="form-text">Choose an event type to auto-generate JSON template</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="event-data" class="form-label">Event JSON</label>
+                                            <textarea class="form-control" id="event-data" rows="6" 
+                                                    placeholder="Select an event type above to auto-generate template..."></textarea>
+                                            <div class="form-text">
+                                                <small>
+                                                    <i class="fas fa-lightbulb text-warning me-1"></i>
+                                                    Tip: Select an event type to auto-fill the JSON template, then customize the values
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <button class="btn btn-success" onclick="executeEvent()" disabled id="execute-btn">
+                                                <i class="fas fa-bolt"></i> Execute Event
+                                            </button>
+                                            <button class="btn btn-outline-secondary" onclick="clearEventData()" id="clear-event-btn">
+                                                <i class="fas fa-eraser"></i> Clear
+                                            </button>
+                                            <button class="btn btn-outline-info" onclick="formatEventJson()" id="format-event-btn">
+                                                <i class="fas fa-code"></i> Format JSON
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <h4>Execution Results</h4>
+                                <div class="debug-panel" id="execution-results">
+                                    <p class="text-muted text-center">Start a debug session and execute events to see results here.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Section -->
+                <div id="section-chat" class="section" style="display: none;">
+                    <div class="p-4">
+                        <h2><i class="fas fa-comments"></i> Chat with AI GAgents</h2>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5>Chat Session</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <select class="form-select mb-3" id="chat-gagent-select">
+                                            <option value="">Select an AI GAgent...</option>
+                                        </select>
+                                        <textarea class="form-control mb-3" id="system-prompt" rows="3" 
+                                                placeholder="System prompt (optional)..."></textarea>
+                                        <button class="btn btn-primary mb-3" onclick="startChatSession()">
+                                            <i class="fas fa-play"></i> Start Chat
+                                        </button>
+                                        <div id="chat-session-info" style="display: none;">
+                                            <div class="alert alert-success">
+                                                Chatting with: <strong id="chat-active-gagent"></strong>
+                                            </div>
+                                            <button class="btn btn-warning btn-sm mb-2" onclick="clearChatHistory()">
+                                                <i class="fas fa-eraser"></i> Clear History
+                                            </button>
+                                            <button class="btn btn-danger btn-sm mb-2" onclick="stopChatSession()">
+                                                <i class="fas fa-stop"></i> Stop Chat
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="chat-container">
+                                    <div class="chat-messages" id="chat-messages">
+                                        <div class="text-center text-muted">
+                                            Start a chat session to begin conversation
+                                        </div>
+                                    </div>
+                                    <div class="chat-input">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="message-input" 
+                                                placeholder="Type your message..." disabled>
+                                            <button class="btn btn-primary" onclick="sendMessage()" disabled id="send-btn">
+                                                <i class="fas fa-paper-plane"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sessions Section -->
+                <div id="section-sessions" class="section" style="display: none;">
+                    <div class="p-4">
+                        <h2><i class="fas fa-list"></i> Active Sessions</h2>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h4>Debug Sessions</h4>
+                                <div id="debug-sessions-list">Loading...</div>
+                            </div>
+                            <div class="col-md-6">
+                                <h4>Chat Sessions</h4>
+                                <div id="chat-sessions-list">Loading...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Section -->
+                <div id="section-stats" class="section" style="display: none;">
+                    <div class="p-4">
+                        <h2><i class="fas fa-chart-bar"></i> Statistics</h2>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h1 class="text-primary" id="stats-total-gagents">0</h1>
+                                        <p>Total GAgents</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h1 class="text-success" id="stats-debug-sessions">0</h1>
+                                        <p>Debug Sessions</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h1 class="text-info" id="stats-chat-sessions">0</h1>
+                                        <p>Chat Sessions</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SignalR -->
+    <script src="https://unpkg.com/@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+    <!-- Smith App JS -->
+    <script src="smith-app.js"></script>
+</body>
+</html>

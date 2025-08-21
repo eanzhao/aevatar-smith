@@ -1,0 +1,40 @@
+<Solution>
+  <Folder Name="/.claude/" />
+  <Folder Name="/.claude/rules/">
+    <File Path=".claude\rules\smith-architecture.md" />
+    <File Path=".claude\rules\gagent-debugging-guide.md" />
+  </Folder>
+  <Folder Name="/.cursor/" />
+  <Folder Name="/.cursor/rules/">
+    <File Path=".cursor\rules\code-practices.mdc" />
+
+    <File Path=".cursor\rules\gagent-discovery.mdc" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs\smith-architecture.md" />
+    <File Path="docs\gagent-debugging-workflow.md" />
+
+  </Folder>
+  <Folder Name="/scripts/">
+    <File Path="quickstart.sh" />
+    <File Path="shutdown.sh" />
+  </Folder>
+
+  <Folder Name="/solution-item/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="host.log" />
+    <File Path="client.log" />
+    <File Path="README.md" />
+    <File Path="README.zh.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src\Aevatar.Smith.Core\Aevatar.Smith.Core.csproj" />
+    <Project Path="src\Aevatar.Smith.Host\Aevatar.Smith.Host.csproj" />
+    <Project Path="src\Aevatar.Smith.Client\Aevatar.Smith.Client.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test\Aevatar.Smith.TestBase\Aevatar.Smith.TestBase.csproj" />
+    <Project Path="test\Aevatar.Smith.Tests\Aevatar.Smith.Tests.csproj" />
+  </Folder>
+</Solution>

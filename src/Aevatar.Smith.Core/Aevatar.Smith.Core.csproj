@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(DefaultTargetFramework)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Orleans.Sdk" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aevatar.Core.Abstractions" />
+    <PackageReference Include="Aevatar.Core" />
+    <PackageReference Include="Aevatar.Plugins" />
+    <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.AIGAgent.Core/Aevatar.GAgents.AIGAgent.Core.csproj" />
+    <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.Executor/Aevatar.GAgents.Executor.csproj" />
+    <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.Twitter/Aevatar.GAgents.Twitter.csproj" />
+    <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.Basic/Aevatar.GAgents.Basic.csproj" />
+    <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.MCP/Aevatar.GAgents.MCP.csproj" />
+    <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.Python/Aevatar.GAgents.Python.csproj" />
+    <ProjectReference Include="../../../aevatar-gagents/src/Aevatar.GAgents.InputGAgent/Aevatar.GAgents.InputGAgent.csproj" />
+  </ItemGroup>
+</Project>
